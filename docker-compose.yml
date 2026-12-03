@@ -19,11 +19,16 @@ services:
       - puerto=${NOVNC_PORT:-7050}
     volumes:
       - ./Codigo:/app/Codigo
+      - shared_codigo:/codigo
       - ${HOST_DOWNLOADS_PATH:-${USERPROFILE}/Downloads}:/app/Downloads
       # - ${HOST_DOWNLOADS_PATH:-${HOME}/Downloads}:/app/Downloads
 
 networks:
   orchestrator_network:
+    external: true
+
+volumes:
+  shared_codigo:
     external: true
 
 # Comando: docker compose build

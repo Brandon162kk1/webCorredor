@@ -502,8 +502,7 @@ def ejecutar_proceso(data: dict, cerrar_driver: bool = True):
             {"ctx": ctx.vida, "constancia": conVL, "proforma": endVL}
         ]
 
-        # aca
-        if not entorno :
+        if entorno :
 
             for r in RAMOS:
 
