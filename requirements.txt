@@ -5,3 +5,5 @@ pytz
 reportlab
 Pillow
 docxtpl
+fastapi
+uvicorn

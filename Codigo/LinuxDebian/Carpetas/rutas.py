@@ -1,18 +1,16 @@
 # -*- coding: utf-8 -*-
 # -- Imports --
-import os,time
+import os,time,io
 import logging
 import base64
 #---- Froms ---
 from Tiempo.fechas_horas import get_timestamp,get_dia,get_mes
 from io import StringIO
+from PIL import Image
 
 #---- Carpetas Descargas -----------
 nombre_carpeta_descargas = "Downloads"
 download_path = f"/app/{nombre_carpeta_descargas}"
-
-import io
-from PIL import Image
 
 def optimizar_imagen_base64(ruta_archivo, max_width=1280, max_bytes=600000):
     try:
@@ -115,7 +113,7 @@ def armar_ruta_archivos(tipo_proceso, ba_codigo, bb_codigo, compania_BA, compani
 
     carpeta_dia = os.path.join(download_path, nombre_carpeta_dia)
 
-    nom_subcarpeta= f"{id_poliza}_{tipo_proceso}_{ba_codigo}_{compania_BA}_{bb_codigo}_{compania_BB}_{poliza1}_{poliza2}_{poliza3}_{get_timestamp()}"
+    nom_subcarpeta= f"{ctx.id_n8n}_{id_poliza}_{tipo_proceso}_{ba_codigo}_{compania_BA}_{bb_codigo}_{compania_BB}_{poliza1}_{poliza2}_{poliza3}_{get_timestamp()}"
     subcarpeta_inclusion = os.path.join(carpeta_dia, nom_subcarpeta)
 
     ruta_archivos_x_inclu = f"/app/Downloads/{nombre_carpeta_dia}/{nom_subcarpeta}"

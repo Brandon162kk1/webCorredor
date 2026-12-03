@@ -1,9 +1,36 @@
 services:
   webCorredor:
     image: web_corredor
+    container_name: agente
     build: .
+    restart: unless-stopped
+    profiles: [ "agente" ]
+    ports:
+      - "${NOVNC_PORT:-7050}:${NOVNC_PORT:-7050}"
+    networks:
+      - orchestrator_network
+    env_file:
+      - credenciales.env
+    environment:
+      - DISPLAY_NUM=${DISPLAY_NUM:-99}
+      - VNC_PORT=${VNC_PORT:-5900}
+      - NOVNC_PORT=${NOVNC_PORT:-7050}
+      - API_PORT=8000
+      - puerto=${NOVNC_PORT:-7050}
     volumes:
       - ./Codigo:/app/Codigo
+      - ${HOST_DOWNLOADS_PATH:-${USERPROFILE}/Downloads}:/app/Downloads
+      # - ${HOST_DOWNLOADS_PATH:-${HOME}/Downloads}:/app/Downloads
+
+networks:
+  orchestrator_network:
+    external: true
 
 # Comando: docker compose build
+# Comando up: docker compose up -d
 # Comando restart : docker compose restart webCorredor
+# Comando forzar actualizacion: docker compose up -d --force-recreate webCorredor
+
+# Solo necesitas docker compose up -d --build 
+# cuando modifiques archivos fuera de Codigo/, 
+# como Dockerfile, requirements.txt o supervisord.conf.
