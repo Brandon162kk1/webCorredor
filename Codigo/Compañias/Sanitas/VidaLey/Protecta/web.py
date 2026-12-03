@@ -19,11 +19,11 @@ import time
 import os
 import logging
 
-url_n8n_base = os.getenv("url_host_prod")
+url_host_prod = os.getenv("url_host_prod")
 puerto = os.getenv("puerto")
 entorno = os.getenv("entorno","false").strip().lower() == "true"
 
-url_protecta = f"{url_n8n_base}:{puerto}"
+url_protecta = f"{url_host_prod}:{puerto}"
 
 def login_protecta(driver,wait,ruc_empresa,tipo_proceso,ruta_archivos_x_inclu,palabra_clave,tipo_mes,ramo):
 
@@ -39,7 +39,7 @@ def login_protecta(driver,wait,ruc_empresa,tipo_proceso,ruta_archivos_x_inclu,pa
         logging.info("--- Ingresando a Protecta Seguros🌐 ---")
 
         user_input = wait.until(EC.element_to_be_clickable((By.ID, "username")))
-
+        
         if tipo_proceso in ('NE','IN','RE') and entorno:
             raise Exception (f"Agente no disponible para realizar {palabra_clave.lower()} en esta compañía")
 

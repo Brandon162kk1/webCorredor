@@ -31,11 +31,11 @@ import re
 import os
 from PIL import Image
 
-url_n8n_base = os.getenv("url_host_prod")
+url_host_prod = os.getenv("url_host_prod")
 puerto = os.getenv("puerto")
 entorno = os.getenv("entorno","false").strip().lower() == "true"
 
-url_crecer = f"{url_n8n_base}:{puerto}"
+url_crecer = f"{url_host_prod}:{puerto}"
 
 def codigo_banco(driver,wait,ruc,ruta_archivos_x_inclu,ramo):
 
@@ -507,8 +507,8 @@ def inclusion_crecer(driver,wait,ruta_archivos_x_inclu,ramo,ruc_empresa):
     input_file = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[contains(., 'Cargar excel')]")))
     driver.execute_script("arguments[0].scrollIntoView(true);", input_file)
 
-    #ruta_trama_xlsx_sanitas_vl = f"{ruta_archivos_x_inclu}/{ramo.poliza}.xlsx"
-    ruta_trama_xlsx_sanitas_vl = f"{ruta_archivos_x_inclu}/810860000190788R9.xlsx"
+    ruta_trama_xlsx_sanitas_vl = f"{ruta_archivos_x_inclu}/{ramo.poliza}.xlsx"
+    #ruta_trama_xlsx_sanitas_vl = f"{ruta_archivos_x_inclu}/810860000190788R9.xlsx"
 
     if not os.path.exists(ruta_trama_xlsx_sanitas_vl):
         raise FileNotFoundError(f"La trama {ramo.poliza}.xlsx no existe")

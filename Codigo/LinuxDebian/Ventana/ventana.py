@@ -3,10 +3,43 @@ import time
 import subprocess
 import logging
 import os
+import secrets
 #-- Froms --
 from Apis.Put.web_corredor import enviar_puerto
 
 puerto = os.getenv("puerto")
+VNC_PASS_FILE = "/tmp/vncpass"
+SUPERVISOR_CONF = "/app/supervisord.conf"
+
+#-------- Contraseña dinámica VNC --------
+def configurar_password_vnc(password: str) -> bool:
+    """Actualiza la contraseña de x11vnc y lo reinicia para desconectar sesiones previas."""
+    try:
+        subprocess.run(
+            ["/usr/bin/x11vnc", "-storepasswd", password, VNC_PASS_FILE],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+        )
+        subprocess.run(
+            ["supervisorctl", "-c", SUPERVISOR_CONF, "restart", "x11vnc"],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+        )
+        logging.info("🔐 Contraseña dinámica de noVNC actualizada")
+        return True
+    except Exception as e:
+        logging.warning(f"⚠️ No se pudo actualizar la contraseña de noVNC: {e}")
+        return False
+
+
+def restaurar_password_vnc() -> None:
+    """Restaura la contraseña base de noVNC y corta la sesión del cliente anterior."""
+    base_password = os.getenv("VNC_PASSWORD", "").strip() or secrets.token_urlsafe(8)
+    configurar_password_vnc(base_password)
 
 #-------- Interacción Humana --------
 def bloquear_interaccion():

@@ -12,7 +12,7 @@ from Plantillas.Crecer.generarplantilla import generarConstanciaInReCrecer,gener
 from Apis.Post.webhook import enviar_error_general
 from Apis.Post.web_corredor import enviar_nota_movimiento
 from Apis.Put.web_corredor import enviar_documentos,enviar_error_movimiento,enviar_estaca
-from LinuxDebian.Ventana.ventana import enviar_puerto_por_ramos
+from LinuxDebian.Ventana.ventana import enviar_puerto_por_ramos,configurar_password_vnc,restaurar_password_vnc
 # -- Froms Configuración ---
 from LinuxDebian.Carpetas.rutas import armar_ruta_archivos,asignar_error_trama,obtener_imagenes_para_correo_general,descargar_trama
 from Chrome.google import abrirDriver
@@ -22,7 +22,8 @@ from selenium.webdriver.support.ui import WebDriverWait
 import os,json,logging,sys,time,io
 from pprint import pformat
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+if hasattr(sys.stdout, "buffer"):
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 entorno = os.getenv("entorno","false").strip().lower() == "true"
 
@@ -37,15 +38,13 @@ def to_bool(value):
         return value == 1
     return False
 
-#--- Json que llegan desde Webhook como variable de Entorno -------
-data = json.loads(os.getenv("DATA"))
-
 # ------------------ CLASES ---------------
 
 class ContextoRPA:
 
     def __init__(self, data: dict):
 
+        self.id_n8n = data ["id_n8n"]
         self.cliente = data["cliente"]
         self.correo = data["correo"]
         self.ruc = data["ruc"]
@@ -59,6 +58,7 @@ class ContextoRPA:
 
     def __str__(self):
         data = {
+            "Id_n8n" : self.id_n8n,
             "Cliente": self.cliente,
             "Correo": self.correo,
             "RUC": self.ruc,
@@ -163,8 +163,6 @@ class VidaLey(RamoBase):
         self.trama_97 = data["tramaVida97"]
         self.trama = data["tramaVida"]
         self.sede = data["sedeVida"]
-
-ctx = ContextoRPA(data)
       
 def derivar_compania_sctr(driver,wait,list_polizas,compania_BA,ba_codigo,tipo_mes,ruta_archivos_x_inclu,
                           ruc_empresa,ejecutivo_responsable,tipo_proceso,palabra_clave,actividad,nombre_cliente,
@@ -288,9 +286,14 @@ COMPANIA_ABREV_MAP = {
     'UNIVERSAL': 'NING'
 }
 
-def main():
+def ejecutar_proceso(data: dict, cerrar_driver: bool = True):
 
+    ctx = ContextoRPA(data)
     driver = None
+    vnc_password_configurada = False
+    ruta_archivos_x_inclu = None
+    tipo_proc = None
+    palabra_clave = None
     conSCTR = False
     conVL = False
     endSCTR = False
@@ -386,9 +389,15 @@ def main():
 
         logging.info("-----------------------------")
         logging.info("✅ Todas las tramas fueron descargadas correctamente")
-
+        
         if entorno:
             if any(r["ctx"].id_poliza and not r["ctx"].activo for r in RAMOS):
+                id_poliza_vnc = next(
+                    (r["ctx"].id_poliza for r in RAMOS if r["ctx"].id_poliza and not r["ctx"].activo),
+                    None,
+                )
+                if id_poliza_vnc:
+                    vnc_password_configurada = configurar_password_vnc(f"{id_poliza_vnc}_agente")
                 enviar_puerto_por_ramos(RAMOS)
 
         if tipo_proc and ba_codigo and bb_codigo and compania_BA and compania_BB and ctx.salud.poliza and ctx.pension.poliza and ctx.vida.poliza and tipo_mes:
@@ -435,11 +444,19 @@ def main():
             raise Exception(f" Dato no válido -> {tipo_proc}-{ba_codigo}-{bb_codigo}-{compania_BA}-{compania_BB}-{ctx.salud.poliza}-{ctx.pension.poliza}-{ctx.vida.poliza}-{tipo_mes}")
          
     except Exception as e:
+        print(f"⚠️ Conclusión: {e}", flush=True)
         logging.error(f"⚠️ Conclusión: {e}")
     finally:
 
-        if driver and entorno:
-            driver.quit()
+        if vnc_password_configurada:
+            restaurar_password_vnc()
+
+        if driver and (entorno or cerrar_driver):
+            try:
+                driver.quit()
+                logging.info(f"✅ ChromeDriver cerrado")
+            except Exception as e:
+                logging.warning(f"⚠️ Error al cerrar ChromeDriver: {e}")
 
         def obtener_error(ctx_ramo):
             if ctx_ramo.ramo == "VIDALEY":
@@ -485,7 +502,8 @@ def main():
             {"ctx": ctx.vida, "constancia": conVL, "proforma": endVL}
         ]
 
-        if entorno :
+        # aca
+        if not entorno :
 
             for r in RAMOS:
 
@@ -601,4 +619,7 @@ def main():
                     time.sleep(1)
 
 if __name__ == "__main__":
-    main()
+    raw_data = os.getenv("DATA")
+    if not raw_data:
+        raise RuntimeError("La variable de entorno DATA no está definida.")
+    ejecutar_proceso(json.loads(raw_data), cerrar_driver=entorno)
