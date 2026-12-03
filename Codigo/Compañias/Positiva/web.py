@@ -31,10 +31,6 @@ import logging
 import time
 import pandas as pd
 
-# --- Variables globales ---
-ventana_menu_positiva = None
-login_exitoso = False
-
 url_Positiva = os.getenv("url_Positiva")
 url_api_cod_pos = os.getenv("url_api_cod_pos")
 url_api_pas_pos = os.getenv("url_api_pas_pos")
@@ -1378,8 +1374,10 @@ def solicitud_vidaley_vl(driver,wait,ruta_archivos_x_inclu,ejecutivo_responsable
 def login_positiva(driver,wait,list_polizas,ba_codigo,bab_codigo,tipo_mes,ruta_archivos_x_inclu,
                                    ruc_empresa,ejecutivo_responsable,palabra_clave,tipo_proceso,actividad,ramo):
   
-    global ventana_menu_positiva
-    global login_exitoso
+    login_exitoso = (
+        getattr(driver, "_positiva_login_exitoso", False)
+        and getattr(driver, "_positiva_usuario", None) == ramo.usuario
+    )
 
     if not login_exitoso:
 
@@ -1510,8 +1508,10 @@ def login_positiva(driver,wait,list_polizas,ba_codigo,bab_codigo,tipo_mes,ruta_a
                     logging.info("✅ Login exitoso")
                     driver.execute_script("arguments[0].click();", autogestion)
                     login_exitoso = True
+                    driver._positiva_login_exitoso = True
+                    driver._positiva_usuario = ramo.usuario
                     logging.info("🖱️ Clic en Autogestión")
-                    ventana_menu_positiva = driver.current_window_handle
+                    driver._positiva_ventana_menu = driver.current_window_handle
                     break
 
                 except TimeoutException:
