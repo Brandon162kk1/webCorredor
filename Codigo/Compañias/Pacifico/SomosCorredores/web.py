@@ -19,9 +19,6 @@ from Tiempo.fechas_horas import tipo_vigencia
 import os
 import logging
 import time
-# --- Variables globales ---
-url_menu_pacifico = None
-login_exitoso = False
 # --- Variables de Entorno ---
 url_pacifico = os.getenv("url_pacifico")
 
@@ -523,8 +520,10 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
                                 tipo_proceso,palabra_clave,ruc_empresa,
                                 ejecutivo_responsable,bab_codigo,ramo,nombre_cliente):
 
-    global url_menu_pacifico
-    global login_exitoso
+    login_exitoso = (
+        getattr(driver, "_pacifico_login_exitoso", False)
+        and getattr(driver, "_pacifico_usuario", None) == ramo.usuario
+    )
 
     error = False
     constancia = False
@@ -642,7 +641,9 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
                     pass
 
             wait.until(EC.presence_of_element_located((By.ID, "inputBuscador")))
-            url_menu_pacifico = driver.current_url
+            driver._pacifico_url_menu = driver.current_url
+            driver._pacifico_login_exitoso = True
+            driver._pacifico_usuario = ramo.usuario
             login_exitoso = True
 
         except WebDriverException as e:
@@ -760,7 +761,8 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
                 return True,True,tipoError,detalleError
         finally:
             # Regresar a menu principal si hay error o no de sctr para que se haga vida ley
-            if tipo_ramo == "SCTR":
+            url_menu_pacifico = getattr(driver, "_pacifico_url_menu", None)
+            if tipo_ramo == "SCTR" and url_menu_pacifico:
                 driver.get(url_menu_pacifico)
                 wait.until(EC.presence_of_element_located((By.ID, "inputBuscador")))
                 logging.info("✅  Pagina cargada correctamente para procesar otra gestion")

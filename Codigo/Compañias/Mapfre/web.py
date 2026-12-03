@@ -20,10 +20,6 @@ import time
 import shutil
 import pandas as pd
 
-# --- Variables globales ---
-ventana_solicitud_mapfre = None
-login_exitoso = False
-
 # --- Variables de Entorno ---
 url_mapfre = os.getenv("url_mapfre")
 url_api_cod_map = os.getenv("url_api_cod_map")
@@ -492,8 +488,10 @@ def solicitud_sctr_vl(driver,wait,palabra_clave,tipo_proceso,ruta_archivos_x_inc
 def login_mapfre(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,tipo_proceso,palabra_clave,
                  ejecutivo_responsable,ba_codigo,bab_codigo,nombre_cliente,ramo):
 
-    global ventana_solicitud_mapfre
-    global login_exitoso
+    login_exitoso = (
+        getattr(driver, "_mapfre_login_exitoso", False)
+        and getattr(driver, "_mapfre_usuario", None) == ramo.usuario
+    )
 
     ramo_s = "VL" if bab_codigo == '4' else "SCTR"
     tipoError = ""
@@ -597,8 +595,9 @@ def login_mapfre(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,tipo_pr
             driver.execute_script("arguments[0].click();",consulta_gestion)
             logging.info("🖱️ Clic en 'Constancias Sctr y Vl'")
 
-            ventana_solicitud_mapfre = driver.current_window_handle
-            login_exitoso = True
+            driver._mapfre_ventana_solicitud = driver.current_window_handle
+            driver._mapfre_login_exitoso = True
+            driver._mapfre_usuario = ramo.usuario
 
         except WebDriverException as e:
             logging.exception(f"⚠️ Error técnico de Selenium | {e}")
