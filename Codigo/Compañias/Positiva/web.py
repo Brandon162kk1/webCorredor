@@ -1566,9 +1566,9 @@ def solicitud_vidaley_x_tipo_Mes(driver, wait, ruta_archivos_x_inclu, ruc_empres
         logging.error(f"❌ Error en La Positiva (Vida Ley) - {tipo_mes}: Tipo de Vida Ley inválido")
         return False, False, f"LAPO-VIDALEY-{tipo_mes}", "Tipo de Vida Ley inválido"
 
-    return ejecutar_con_manejo(driver,ruta_archivos_x_inclu,"VIDALEY",tipo_mes,funcion)
+    return ejecutar_con_manejo(driver,ruta_archivos_x_inclu,"VIDALEY",tipo_mes,funcion,tipo_vl)
 
-def ejecutar_con_manejo(driver, ruta_archivos_x_inclu, tipo, tipo_mes, funcion):
+def ejecutar_con_manejo(driver, ruta_archivos_x_inclu, tipo, tipo_mes, funcion,tipo_vl):
 
     error = False
     errorTecnico = False
@@ -1578,7 +1578,7 @@ def ejecutar_con_manejo(driver, ruta_archivos_x_inclu, tipo, tipo_mes, funcion):
 
         funcion()
 
-        flag_extra = (tipo_mes == "MA")
+        flag_extra = (tipo_mes == "MA") and (tipo_vl.lower() != "ov")
 
         return True, flag_extra, "", ""
 
@@ -1639,18 +1639,7 @@ def ejecutar_con_manejo(driver, ruta_archivos_x_inclu, tipo, tipo_mes, funcion):
 
                     logging.exception("⚠️ Error revisando alert durante el manejo")
 
-            # SCREENSHOT
-            try:
-
-                tomar_capturar(
-                    driver,
-                    ruta_archivos_x_inclu,
-                    f"ERROR_{tipo}_{tipo_mes}"
-                )
-
-            except Exception:
-
-                logging.exception("⚠️ No se pudo tomar screenshot")
+            tomar_capturar(driver,ruta_archivos_x_inclu,f"ERROR_{tipo}_{tipo_mes}")
 
             # VALIDAR PÁGINA
             if errorTecnico:

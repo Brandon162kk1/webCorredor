@@ -288,12 +288,10 @@ def login_sanitas(driver,wait,list_url_san,list_polizas,tipo_mes,ruta_archivos_x
             logging.info("🖱️ Clic en Buscar")
 
             try:
-
                 fila_correcta = WebDriverWait(driver,10).until(EC.element_to_be_clickable((By.XPATH, f"//td[contains(text(),'{ramo.poliza}')]/parent::tr")))
                 fila_correcta.click()
                 logging.info(f"✅ Se seleccionó la fila para la póliza {ramo.poliza}")
                 encontrado = True
-
             except:
                 logging.warning(f"⚠️ No se encontraron la póliza '{ramo.poliza}'")
                 tomar_capturar(driver,ruta_archivos_x_inclu,f"n_poliza")
@@ -808,17 +806,8 @@ def login_sanitas(driver,wait,list_url_san,list_polizas,tipo_mes,ruta_archivos_x
     finally:
 
         if error:
-
-            try:
-                tomar_capturar(driver,ruta_archivos_x_inclu,f"ERROR_SCTR_{tipo_mes}")
-            except Exception:
-                logging.exception("⚠️ No se pudo tomar screenshot")
-
+            tomar_capturar(driver,ruta_archivos_x_inclu,f"ERROR_SCTR_{tipo_mes}")
             logging.error(f"❌ Error en Sanitas {companiaTipoError} (SCTR) - {tipo_mes}: {detalleError}")
             tipoError = f"{companiaTipoError.upper()[:4]}-SCTR-{tipo_mes}"
-        #     return constancia,proforma,tipoError,detalleError
-        # else:
-        #     #return True,True,tipoError,detalleError
-        #     return constancia,proforma,tipoError,detalleError
 
         return constancia,proforma,tipoError,detalleError

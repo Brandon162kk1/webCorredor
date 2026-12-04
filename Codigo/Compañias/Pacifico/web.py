@@ -13,7 +13,6 @@ from Tiempo.fechas_horas import get_timestamp
 from LinuxDebian.Ventana.ventana import esperar_archivos_nuevos
 from Chrome.google import tomar_capturar
 from Apis.Post.webhook import enviar_msj_wsp
-from datetime import datetime
 from Tiempo.fechas_horas import tipo_vigencia
 #---- Import ---
 import os
@@ -572,7 +571,7 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
             user_input = wait.until(EC.element_to_be_clickable((By.ID, "i0116")))
             user_input.clear()
             user_input.send_keys(ramo.usuario)
-            logging.info("✅ Digitando el Correo")
+            logging.info("⌨️ Digitando el Correo")
 
             boton_next = wait.until(EC.element_to_be_clickable((By.ID, "idSIButton9")))
             boton_next.click()
@@ -581,7 +580,7 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
             pass_input = wait.until(EC.element_to_be_clickable((By.ID, "i0118")))
             pass_input.clear()
             pass_input.send_keys(ramo.clave)
-            logging.info("✅ Digitando el Password")
+            logging.info("⌨️ Digitando el Password")
 
             ingresar_btn = wait.until(EC.element_to_be_clickable((By.ID, "idSIButton9")))
             ingresar_btn.click()
@@ -608,12 +607,12 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
             clave_sms = wait.until(EC.element_to_be_clickable((By.ID, "idTxtBx_SAOTCC_OTC")))
             clave_sms.clear()
             clave_sms.send_keys(codigo)
-            logging.info("✅ Digitando el código")
+            logging.info("⌨️ Digitando el código")
 
             # --- Eliminar el archivo después de usarlo ---
             try:
                 os.remove(codigo_path)
-                logging.info("🧹 Archivo codigo.txt eliminado del volumen.")
+                #logging.info("🧹 Archivo codigo.txt eliminado del volumen.")
             except FileNotFoundError:
                 logging.warning("⚠️ No se encontró codigo.txt al intentar eliminarlo (ya fue borrado).")
             except Exception as e:
@@ -621,14 +620,11 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
 
             ingresar_btn = wait.until(EC.element_to_be_clickable((By.ID, "idSubmit_SAOTCC_Continue")))
             ingresar_btn.click()
-            logging.info("🖱️ Verificando el código")
+            logging.info("🖱️ Clic en 'Continuar'")
 
-            try:
-                boton_conf = WebDriverWait(driver,5).until(EC.element_to_be_clickable((By.ID, "idSIButton9")))
-                boton_conf.click()
-                logging.info("🖱️ Clic en 'Yes'")
-            except TimeoutException:
-                pass
+            boton_conf = wait.until(EC.element_to_be_clickable((By.ID, "idSIButton9")))
+            boton_conf.click()
+            logging.info("🖱️ Clic en 'Yes'")
 
             for i in range(2):
                 try:
@@ -657,14 +653,14 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
 
     if not login_exitoso:
         tomar_capturar(driver, ruta_archivos_x_inclu,f"ERROR_{tipo_ramo}_LOGIN_FALLIDO")
-        return False, False, f"PAC_{tipo_ramo}_{tipo_mes}", detalleError
+        return constancia,proforma, f"PAC_{tipo_ramo}_{tipo_mes}", detalleError
 
     try:
 
         poliza_input = wait.until(EC.presence_of_element_located((By.ID, "inputBuscador")))
         poliza_input.clear()
         poliza_input.send_keys(numero_poliza)
-        logging.info(f"✅ Póliza ingresada: {numero_poliza}")
+        logging.info(f"⌨️ Digitando la póliza '{numero_poliza}'")
 
         buscar_btn = wait.until(EC.element_to_be_clickable((By.ID, "busqueda")))
         buscar_btn.click()
@@ -679,7 +675,7 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
 
         try:
             wait.until(lambda d: len(d.find_elements(By.XPATH, "//table[@id='tablaPoliza']//tr")) > 1)
-            logging.info("✅ La tabla tiene al menos 1 fila.")
+            logging.info("✅ La tabla tiene al menos 1 fila")
         except TimeoutException:
             raise Exception("No hubo respuesta en el tiempo esperado")
 
@@ -705,7 +701,7 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
 
                 logging.info(f"✅ Fila encontrada: Poliza='{poliza_cia}', Estado='{estado_cia}', Inicio de Vigencia='{inicio_vigencia_cia}', Fin de Vigencia='{fin_vigencia_cia}'.")
 
-                tomar_capturar(driver,ruta_archivos_x_inclu,f"Poliza_{numero_poliza}")
+                #tomar_capturar(driver,ruta_archivos_x_inclu,f"Poliza_{numero_poliza}")
 
                 enlace_poliza = cells[3].find_element(By.TAG_NAME, "a")
                 wait.until(EC.element_to_be_clickable(enlace_poliza))
@@ -717,14 +713,13 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
                 break
 
         if not fila_encontrada:
-            raise Exception(f"No se encontró la póliza {numero_poliza} en la compañía")   #Mejorar esta logica
+            raise Exception(f"No se encontró la póliza {numero_poliza} en la compañía")
 
         try:
             wait.until(EC.visibility_of_element_located((By.ID, "ajax-loading")))
+            logging.info("⌛ Cargando...")
         except TimeoutException:
             pass
-
-        logging.info("⌛ Cargando...")
 
         wait.until(EC.invisibility_of_element_located((By.ID, "ajax-loading")))
         logging.info("⌛ Loader desapareció, continuando...")
@@ -734,35 +729,28 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
         else:
             solicitud_vl(driver,wait,ruta_archivos_x_inclu,tipo_mes,palabra_clave,tipo_proceso,ramo)
 
-    except WebDriverException as e:
+        constancia = True
+        proforma = tipo_mes == "MA"
 
+    except WebDriverException as e:
         error = True
         logging.exception(f"⚠️ Error técnico de Selenium | {e}")
         detalleError = "Problemas Técnicos del Agente"
-
     except Exception as e:
-
         error = True
         detalleError = str(e)
-
     finally:
 
-        try:
-            if error:
+        if error:
+            tomar_capturar(driver,ruta_archivos_x_inclu,f"ERROR_{tipo_ramo}_{tipo_mes}")
+            logging.error(f"❌ Error en Pacifico ({tipo_ramo}) - {tipo_mes}: {detalleError}")
+            tipoError = f"PAC_{tipo_ramo}_{tipo_mes}"
 
-                try:
-                    tomar_capturar(driver,ruta_archivos_x_inclu,f"ERROR_{tipo_ramo}_{tipo_mes}")
-                except Exception:
-                    logging.exception("⚠️ No se pudo tomar screenshot")
+        # Regresar a menu principal si hay error o no de sctr para que se haga vida ley
+        url_menu_pacifico = getattr(driver, "_pacifico_url_menu", None)
+        if tipo_ramo == "SCTR" and url_menu_pacifico:
+            driver.get(url_menu_pacifico)
+            wait.until(EC.presence_of_element_located((By.ID, "inputBuscador")))
+            logging.info("✅ Pagina cargada correctamente para procesar otra gestión")
 
-                logging.error(f"❌ Error en Pacifico ({tipo_ramo}) - {tipo_mes}: {detalleError}")
-                return constancia,proforma,f"PACI-{tipo_ramo}-{tipo_mes}",detalleError
-            else:
-                return True,True,tipoError,detalleError
-        finally:
-            # Regresar a menu principal si hay error o no de sctr para que se haga vida ley
-            url_menu_pacifico = getattr(driver, "_pacifico_url_menu", None)
-            if tipo_ramo == "SCTR" and url_menu_pacifico:
-                driver.get(url_menu_pacifico)
-                wait.until(EC.presence_of_element_located((By.ID, "inputBuscador")))
-                logging.info("✅  Pagina cargada correctamente para procesar otra gestion")
+        return constancia,proforma,tipoError,detalleError
