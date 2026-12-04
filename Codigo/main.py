@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # -- Froms Compañias ---
 from Compañias.Mapfre.web import login_mapfre
-from Compañias.Pacifico.SomosCorredores.web import login_pacifico
+from Compañias.Pacifico.web import login_pacifico
 from Compañias.Positiva.web import login_positiva
 from Compañias.Sanitas.SCTR.web import login_sanitas
 from Compañias.Sanitas.VidaLey.Crecer.web import login_crecer

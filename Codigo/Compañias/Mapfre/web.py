@@ -604,26 +604,22 @@ def login_mapfre(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,tipo_pr
             return constancia,proforma,f"MAPF-{ramo_s}-{tipo_mes}", "Problemas Técnicos del Agente"
 
     try:
-
         solicitud_sctr_vl(driver,wait,palabra_clave,tipo_proceso,ruta_archivos_x_inclu,ba_codigo,bab_codigo,list_polizas,ejecutivo_responsable,nombre_cliente,tipo_mes,ramo)
-
+        constancia = True
+        proforma = tipo_mes == "MA"
     except Exception as e:
-
         error = True
         detalleError = str(e)
-
     except WebDriverException as e:
-
         error = True
         logging.exception(f"⚠️ Error técnico de Selenium | {e}")
         detalleError = "Problemas Técnicos del Agente"
-
     finally:
 
         if error:
+            tomar_capturar(driver, ruta_archivos_x_inclu, f"ERROR_{ramo_s}_{tipo_mes}")
             logging.error(f"❌ Error en Mapfre {ramo_s} - {tipo_mes}: {detalleError}")
             tipoError = f"MAPF-{ramo_s}-{tipo_mes}"
-            tomar_capturar(driver, ruta_archivos_x_inclu, f"ERROR_{ramo_s}_{tipo_mes}")
 
         try:
 
