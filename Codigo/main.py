@@ -182,10 +182,9 @@ def derivar_compania_sctr(driver,wait,list_polizas,compania_BA,ba_codigo,tipo_me
 
     def ejecutar_sanitas():
 
-        urls = [os.getenv("login_url_sanitas_crecer"),os.getenv("login_url_sanitas_protecta")]
         logging.info(f"✅ Compañía: Sanitas")
-        return login_sanitas(driver,wait,urls,list_polizas,tipo_mes,ruta_archivos_x_inclu,
-                                          tipo_proceso,palabra_clave,ba_codigo,ramo)
+        return login_sanitas(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,tipo_proceso,
+                             palabra_clave,ba_codigo,ramo)
 
     def ejecutar_lapositiva():
         logging.info("✅ Compañía: La Positiva")

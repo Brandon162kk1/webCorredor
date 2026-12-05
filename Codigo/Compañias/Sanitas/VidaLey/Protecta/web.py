@@ -35,7 +35,7 @@ def login_protecta(driver,wait,ruc_empresa,tipo_proceso,ruta_archivos_x_inclu,pa
 
     try:
 
-        driver.get(os.getenv("url_protecta"))
+        driver.get("https://plataformadigital.protectasecurity.pe/ecommerce/extranet/login")
         logging.info("--- Ingresando a Protecta Seguros🌐 ---")
 
         user_input = wait.until(EC.element_to_be_clickable((By.ID, "username")))

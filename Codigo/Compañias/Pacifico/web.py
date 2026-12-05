@@ -19,7 +19,7 @@ import os
 import logging
 import time
 # --- Variables de Entorno ---
-url_pacifico = os.getenv("url_pacifico")
+url_pacifico = "https://somoscorredores.pacifico.com.pe/"
 
 def seleccionar_fecha(wait, id_boton, fecha):
 
