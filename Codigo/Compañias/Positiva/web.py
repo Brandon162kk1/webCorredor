@@ -23,7 +23,6 @@ from Compañias.Positiva.metodos import (
 )
 from LinuxDebian.Ventana.ventana import esperar_archivos_nuevos
 from Chrome.google import tomar_capturar
-from Apis.Get.metodos import codigo_compania
 #---- Import ---
 import os
 import re
@@ -31,10 +30,7 @@ import logging
 import time
 import pandas as pd
 
-url_Positiva = os.getenv("url_Positiva")
-url_api_cod_pos = os.getenv("url_api_cod_pos")
-url_api_pas_pos = os.getenv("url_api_pas_pos")
-API_KEY_POSITIVA = os.getenv("API_KEY_POSITIVA")
+url_Positiva = "https://web.lapositiva.com.pe/sso_login_ui/"
 
 def solicitud_sctr(driver,wait,list_polizas,ruta_archivos_x_inclu,tipo_mes,palabra_clave,tipo_proceso,ba_codigo,ramo):
     
@@ -1418,13 +1414,12 @@ def login_positiva(driver,wait,list_polizas,ba_codigo,bab_codigo,tipo_mes,ruta_a
                 logging.info("🖱️ Clic en Iniciar Sesión")
 
                  #--- Opciones---
-                blocked_account = (By.XPATH, "//span[contains(text(),'Cuenta bloqueada')]") # Cuenta Bloqueada
-                change_password = (By.ID, "b5-b22-ChangePassword") # Posible Cambio de contraseña
+                blocked_account = (By.XPATH, "//span[contains(text(),'Cuenta bloqueada')]") 
+                change_password = (By.ID, "b5-b22-ChangePassword")
                 temp_blocked = (By.XPATH, "//span[contains(text(),'Cuenta inhabilitada temporalmente')]")
                 autogestion_locator = (By.XPATH, "//div[contains(@class,'menu-item')]//span[normalize-space()='Autogestión']/parent::div")
                 error_screen_locator = (By.ID,"error-screen-message-text")
                 cod_verificacion = (By.ID, "b5-b17-Input_CodeVerification")
-                btn_validar_codigo = (By.ID, "b5-b17-b4-Button")
 
                 def usuario_vacio(driver):
                     try:
@@ -1450,57 +1445,14 @@ def login_positiva(driver,wait,list_polizas,ba_codigo,bab_codigo,tipo_mes,ruta_a
                     elemento_id = resultado0.get_attribute("id")
 
                     if elemento_id == "b5-b22-ChangePassword":
-
-                        raise Exception("Contraseña expirada, se requiere cambio de contraseña")
-
-                        # logging.warning("⚠️ Se detectó la necesidad de cambio de contraseña")
-                        # resultado0.click()
-                        # logging.info("🖱️ Clic en 'Cambiar Contraseña'")
-
-                        # continuar = wait.until(EC.element_to_be_clickable((By.XPATH,"//button[.//div[contains(@class,'btn-label') and normalize-space()='Continuar']]")))
-                        # continuar.click()
-                        # logging.info("🖱️ Clic en 'Continuar'")
-
-                        # input_cd_vef = wait.until(EC.visibility_of_element_located((By.ID, "b5-Input_CodeVerification")))
-                        # logging.info("✅ Apareció input de código")
-                        # input_cd_vef.clear()
-                        # codigo = codigo_compania(url_api_cod_pos,API_KEY_POSITIVA)
-                        # input_cd_vef.send_keys(codigo)
-
-                        # wait.until(EC.element_to_be_clickable(btn_validar_codigo)).click()
-                        # logging.info("🖱️ Clic en Validar Código")
-
-                        # btn_entendido = wait.until(EC.element_to_be_clickable((By.XPATH,"//button[contains(.,'Entendido')]")))
-                        # btn_entendido.click()
-                        # logging.info("🖱️ Clic en 'Entendido' para finalizar el proceso de cambio de contraseña")
-
-                        # # API para actualizar la contraseña en la base de datos de WebCorredor
-                        # password = codigo_compania(url_api_pas_pos,API_KEY_POSITIVA)
-
-                        # update_password_cia(password,ramo)
-
-                        # raise Exception("Se restablecio el password, reprocesar en 3 minutos aproximadamente")
-
-                    if elemento_id == "b5-b17-Input_CodeVerification":
-
-                        logging.info("✅ Apareció input de código")
-                        resultado0.clear()
-                        codigo = codigo_compania(url_api_cod_pos,API_KEY_POSITIVA)
-                        resultado0.send_keys(codigo)
-
-                        wait.until(EC.element_to_be_clickable(btn_validar_codigo)).click()
-                        logging.info("🖱️ Clic en Validar Código")
-
+                        raise Exception("Contraseña expirada, se requiere cambio de contraseña")       
                     if elemento_id == "error-screen-message-text":
                         texto_error = resultado0.text.strip()
                         raise Exception(texto_error)
-
                     if "Cuenta bloqueada" in resultado0.text:
                         raise Exception(resultado0.text.strip())
-
                     if "Cuenta inhabilitada temporalmente" in resultado0.text:
                         raise Exception(resultado0.text.strip())
-
                     if elemento_id == "b5-Input_User":
                         raise Exception("Hubo un refresh a la pantalla de inicio")
 
@@ -1530,7 +1482,7 @@ def login_positiva(driver,wait,list_polizas,ba_codigo,bab_codigo,tipo_mes,ruta_a
         return False, False, "Login Fallido", ultimo_error
 
     if bab_codigo in ['1', '2', '3']:
-        return ejecutar_con_manejo(driver,ruta_archivos_x_inclu,"SCTR",tipo_mes,lambda: solicitud_sctr(driver, wait, list_polizas, ruta_archivos_x_inclu,tipo_mes, palabra_clave, tipo_proceso, ba_codigo, ramo))
+        return ejecutar_con_manejo(driver,ruta_archivos_x_inclu,"SCTR",tipo_mes,lambda: solicitud_sctr(driver, wait, list_polizas, ruta_archivos_x_inclu,tipo_mes, palabra_clave, tipo_proceso, ba_codigo, ramo),"")
     else:
         return solicitud_vidaley_x_tipo_Mes(driver, wait, ruta_archivos_x_inclu, ruc_empresa,ejecutivo_responsable, palabra_clave, tipo_proceso,actividad, ramo, tipo_mes)
 
@@ -1568,7 +1520,7 @@ def solicitud_vidaley_x_tipo_Mes(driver, wait, ruta_archivos_x_inclu, ruc_empres
 
     return ejecutar_con_manejo(driver,ruta_archivos_x_inclu,"VIDALEY",tipo_mes,funcion,tipo_vl)
 
-def ejecutar_con_manejo(driver, ruta_archivos_x_inclu, tipo, tipo_mes, funcion,tipo_vl):
+def ejecutar_con_manejo(driver,ruta_archivos_x_inclu,tipo,tipo_mes,funcion,tipo_vl):
 
     error = False
     errorTecnico = False

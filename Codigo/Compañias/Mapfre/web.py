@@ -1,6 +1,5 @@
 #--- Froms ---
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
 from selenium.common.exceptions import (
     TimeoutException,
     NoAlertPresentException,
@@ -21,7 +20,7 @@ import shutil
 import pandas as pd
 
 # --- Variables de Entorno ---
-url_mapfre = os.getenv("url_mapfre")
+url_mapfre = "https://oim.mapfre.com.pe/"
 url_api_cod_map = os.getenv("url_api_cod_map")
 API_KEY_MAPFRE = os.getenv("API_KEY_MAPFRE")
 

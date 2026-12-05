@@ -192,8 +192,11 @@ def detectar_constancia_en_tabla(wait):
 
     return "No hay constancia, solo Proformas"
 
-def login_sanitas(driver,wait,list_url_san,list_polizas,tipo_mes,ruta_archivos_x_inclu,
+def login_sanitas(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
                   tipo_proceso,palabra_clave,ba_codigo,ramo):
+
+    list_url_san = ["https://protectasecurity.sanitasperu.com/",
+                "https://crecerseguros.sanitasperu.com/"]
 
     encontrado = False
     constancia = False

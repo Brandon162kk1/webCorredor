@@ -24,6 +24,7 @@ config.json
 
 # Otros directorios generados
 Downloads/
+Codigo/Compañias/Rimac/
 
 # --- Docker ---
 volumen_codigo/

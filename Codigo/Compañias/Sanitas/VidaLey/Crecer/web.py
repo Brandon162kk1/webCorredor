@@ -331,7 +331,7 @@ def login_crecer(driver,wait,tipo_proceso,ruta_archivos_x_inclu,ejecutivo_respon
 
     try:
 
-        driver.get(os.getenv("login_url_crecer_vida_ley"))
+        driver.get("https://app.crecerseguros.pe/Plataforma/manage/login")
         logging.info("--- Ingresando a Crecer Seguros🌐 ---")
 
         user_input = wait.until(EC.presence_of_element_located((By.ID, "suser")))
