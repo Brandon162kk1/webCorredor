@@ -3,6 +3,8 @@ import logging
 import os
 import json
 #from dotenv import load_dotenv
+from types import SimpleNamespace
+from Apis.Post.webhook import enviar_adjunto_wsp
 from LinuxDebian.Carpetas.rutas import obtener_imagenes_error_para_nota
 
 #load_dotenv("/app/variables.env")
@@ -53,8 +55,11 @@ def enviar_puerto(id_movimiento,puerto):
     except Exception as e:
         logging.error(f"❌ Error conectando al API para registrar puerto | Movimiento {id_movimiento} | {e}")
  
-def enviar_estaca(id_movimiento, ramo, afirmacion_constancia,afirmacion_proforma):
+def enviar_estaca(id_movimiento, ramo, afirmacion_constancia,afirmacion_proforma,mensaje):
 
+    logging.info("-----------------------------")
+    logging.info(f"⌛ Actualizando {mensaje} → {id_mov} ({ctx_ramo.ramo})")
+    
     url = f"{API_BASE_URL}/api/movimiento/{id_movimiento}/estaca-ramo"
 
     payload = {
@@ -103,8 +108,21 @@ def enviar_error_movimiento(id_movimiento, ctx_ramo, error, detalle_error,ruta_c
     except Exception as e:
         logging.error(f"❌ Error conectando al API para registrar 'errores' | Movimiento {id_movimiento} | Ramo {ctx_ramo.ramo} | {e}")
 
-def enviar_documentos(id_movimiento,ruta_pdf,ramo,tipoDocumento):
-   
+def _enviar_documento_wsp_fallback(ctx_ramo, ruta_pdf, tipoDocumento, ramo, id_movimiento):
+
+    """Envía el PDF por WhatsApp cuando falla la subida por API."""
+    ramo_obj = ctx_ramo if ctx_ramo is not None else SimpleNamespace(celular=None)
+    mensaje = (
+        f"⚠️ No se pudo subir {tipoDocumento} ({str(ramo).capitalize()}) "
+        f"por API para el movimiento {id_movimiento} de WebCorredor. Se adjunta el documento."
+    )
+    enviar_adjunto_wsp(ramo_obj, ruta_pdf, mensaje)
+
+def enviar_documentos(id_movimiento,ruta_pdf,ramo,tipoDocumento,ctx_ramo=None):
+    
+    logging.info("-----------------------------")
+    logging.info(f"⌛ Enviando {tipoDocumento} '{ctx_ramo.ramo}' → {id_mov}")
+
     url = f"{API_BASE_URL}/api/movimiento/{id_movimiento}/subir-documentos"
 
     try:
@@ -147,9 +165,11 @@ def enviar_documentos(id_movimiento,ruta_pdf,ramo,tipoDocumento):
                 f"❌ Error enviando {tipoDocumento} | Movimiento {id_movimiento} "
                 f"| Status {response.status_code} | Resp {response.text}"
             )
+            _enviar_documento_wsp_fallback(ctx_ramo, ruta_pdf, tipoDocumento, ramo, id_movimiento)
 
     except Exception as e:
         logging.error(f"❌ Error enviando documento | Movimiento {id_movimiento} | {e}")
+        _enviar_documento_wsp_fallback(ctx_ramo, ruta_pdf, tipoDocumento, ramo, id_movimiento)
 
 def update_password_cia(password,ramo):
 

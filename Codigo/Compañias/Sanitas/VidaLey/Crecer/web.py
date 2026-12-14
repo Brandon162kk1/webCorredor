@@ -21,7 +21,7 @@ from LinuxDebian.OtrosMetodos.metodos import subir_trama
 from Compañias.Sanitas.metodos import imagen_a_pdf
 from Chrome.google import tomar_capturar
 from Apis.Put.web_corredor import enviar_aviso_captcha
-from Apis.Post.webhook import enviar_msj_wsp
+from Apis.Post.webhook import enviar_mensaje_wsp
 #   --- Imports ----
 import time
 import os
@@ -353,8 +353,9 @@ def login_crecer(driver,wait,tipo_proceso,ruta_archivos_x_inclu,ejecutivo_respon
             # Envio de aviso de captcha al API para que el usuario resuelva el captcha manualmente
             enviar_aviso_captcha(ramo)
 
-            mensaje = f"Ingresar al siguiente enlace {url_crecer} para resolver el captcha manualmente de la {palabra_clave}."
-            enviar_msj_wsp(ramo,"notificacion",mensaje)
+            enviar_mensaje_wsp(
+                ramo,
+                f"Ingresar al siguiente enlace {url_crecer} para resolver el captcha manualmente de la {palabra_clave}.")
 
             desbloquear_interaccion()
 
