@@ -12,12 +12,13 @@ from selenium.common.exceptions import (
 from Tiempo.fechas_horas import get_timestamp
 from LinuxDebian.Ventana.ventana import esperar_archivos_nuevos
 from Chrome.google import tomar_capturar
-from Apis.Post.webhook import enviar_msj_wsp
+from Apis.Post.webhook import enviar_mensaje_wsp
 from Tiempo.fechas_horas import tipo_vigencia
 #---- Import ---
 import os
 import logging
 import time
+import requests
 # --- Variables de Entorno ---
 url_pacifico = "https://somoscorredores.pacifico.com.pe/"
 
@@ -590,33 +591,42 @@ def login_pacifico(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
             driver.execute_script("arguments[0].click();", sms_option)
             logging.info("🖱️ Clic en 'Enviar un mensaje de texto'")
 
-            codigo_path = "/codigo/codigo.txt"
+            respuesta_envio = enviar_mensaje_wsp(
+                ramo,
+                f"Reenviar por este medio el código de 6 dígitos para continuar con la {palabra_clave.lower()} de {nombre_cliente}")
 
-            # Metodo para enviar mensaje al wsp del ejecutivo responsable
-            msj = f"""Reenviar por este medio el código de 6 dígitos para continuar con la {palabra_clave.lower()} de {nombre_cliente}"""
-            enviar_msj_wsp(ramo,"notificacion",msj)
+            if not respuesta_envio or not respuesta_envio.get("tracking_id"):
+                raise Exception("No se pudo enviar la notificación de WhatsApp al ejecutivo para obtener el código SMS")
 
-            while not os.path.exists(codigo_path):
+            tracking_id = respuesta_envio["tracking_id"]
+
+            # Esperar la respuesta del ejecutivo
+            while True:
+
+                service_wsp = os.getenv("service_wsp")
+                api_tracking = os.getenv("api_tracking")
+                url_wsp_tracking = f"{service_wsp}{api_tracking}"
+
+                resp = requests.get(
+                    f"{url_wsp_tracking}/{tracking_id}",
+                    timeout=10,
+                )
+                resp.raise_for_status()
+                data = resp.json()
+
+                if data["status"] == "ANSWERED":
+                    codigo = data["response"]["extracted_code"] or data["response"]["message"]
+                    break
+
+                if data["status"] in ("EXPIRED", "CANCELLED", "SEND_FAILED"):
+                    raise TimeoutError(f"Sin respuesta del ejecutivo. Estado: {data['status']}")
+
                 time.sleep(2)
-
-            with open(codigo_path, "r") as f:
-                codigo = f.read().strip()
-
-            logging.info(f"✅ Código recibido desde volumen: {codigo}")
 
             clave_sms = wait.until(EC.element_to_be_clickable((By.ID, "idTxtBx_SAOTCC_OTC")))
             clave_sms.clear()
             clave_sms.send_keys(codigo)
-            logging.info("⌨️ Digitando el código")
-
-            # --- Eliminar el archivo después de usarlo ---
-            try:
-                os.remove(codigo_path)
-                #logging.info("🧹 Archivo codigo.txt eliminado del volumen.")
-            except FileNotFoundError:
-                logging.warning("⚠️ No se encontró codigo.txt al intentar eliminarlo (ya fue borrado).")
-            except Exception as e:
-                logging.error(f"❌ Error al eliminar codigo.txt: {e}")
+            logging.info(f"⌨️ Digitando el código {codigo}")
 
             ingresar_btn = wait.until(EC.element_to_be_clickable((By.ID, "idSubmit_SAOTCC_Continue")))
             ingresar_btn.click()

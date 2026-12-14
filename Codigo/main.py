@@ -474,21 +474,17 @@ def ejecutar_proceso(data: dict, cerrar_driver: bool = True):
                 mensaje = "Proforma"
 
             if mensaje:
-                logging.info("-----------------------------")
-                logging.info(f"⌛ Actualizando {mensaje} → {id_mov} ({ctx_ramo.ramo})")
-                enviar_estaca(id_mov, ctx_ramo.ramo, constancia, proforma)
+                enviar_estaca(id_mov, ctx_ramo.ramo, constancia, proforma,mensaje)
 
         def enviar_docs(id_mov,ctx_ramo,constancia,proforma):
 
             if constancia:
                 archivo = os.path.join(ruta_archivos_x_inclu, f"{ctx_ramo.poliza}.pdf")
-                logging.info(f"⌛ Enviando Constancia '{ctx_ramo.ramo}' → {id_mov}")
-                enviar_documentos(id_mov, archivo, ctx_ramo.ramo, "Constancia")
+                enviar_documentos(id_mov, archivo, ctx_ramo.ramo, "Constancia", ctx_ramo=ctx_ramo)
 
             if proforma:
                 archivo = os.path.join(ruta_archivos_x_inclu, f"endoso_{ctx_ramo.poliza}.pdf")
-                logging.info(f"⌛ Enviando Endoso '{ctx_ramo.ramo}' → {id_mov}")
-                enviar_documentos(id_mov, archivo, ctx_ramo.ramo, "Endoso")
+                enviar_documentos(id_mov, archivo, ctx_ramo.ramo, "Endoso", ctx_ramo=ctx_ramo)
 
         errores_detallados = []
         detalle_ramos = []

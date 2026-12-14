@@ -13,7 +13,7 @@ from Tiempo.fechas_horas import get_timestamp
 from LinuxDebian.Ventana.ventana import desbloquear_interaccion,bloquear_interaccion,esperar_archivos_nuevos
 from Apis.Put.web_corredor import enviar_aviso_captcha
 from Chrome.google import tomar_capturar
-from Apis.Post.webhook import enviar_msj_wsp
+from Apis.Post.webhook import enviar_mensaje_wsp
 #   --- Imports ----
 import time
 import os
@@ -57,8 +57,10 @@ def login_protecta(driver,wait,ruc_empresa,tipo_proceso,ruta_archivos_x_inclu,pa
             # Envio de aviso de captcha al API para que el usuario resuelva el captcha manualmente
             enviar_aviso_captcha(ramo)
 
-            mensaje = f"Ingresar al siguiente enlace {url_protecta} para resolver el captcha manualmente de la {palabra_clave}."
-            enviar_msj_wsp(ramo,"notificacion",mensaje)
+            enviar_mensaje_wsp(
+                ramo,
+                f"Ingresar al siguiente enlace {url_protecta} para resolver el captcha manualmente de la {palabra_clave}."
+                )
 
             desbloquear_interaccion()
 
