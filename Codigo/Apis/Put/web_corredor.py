@@ -58,7 +58,7 @@ def enviar_puerto(id_movimiento,puerto):
 def enviar_estaca(id_movimiento, ramo, afirmacion_constancia,afirmacion_proforma,mensaje):
 
     logging.info("-----------------------------")
-    logging.info(f"⌛ Actualizando {mensaje} → {id_mov} ({ctx_ramo.ramo})")
+    logging.info(f"⌛ Actualizando {mensaje} → {id_movimiento} ({ramo})")
     
     url = f"{API_BASE_URL}/api/movimiento/{id_movimiento}/estaca-ramo"
 
