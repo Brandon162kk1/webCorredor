@@ -121,7 +121,7 @@ def _enviar_documento_wsp_fallback(ctx_ramo, ruta_pdf, tipoDocumento, ramo, id_m
 def enviar_documentos(id_movimiento,ruta_pdf,ramo,tipoDocumento,ctx_ramo=None):
     
     logging.info("-----------------------------")
-    logging.info(f"⌛ Enviando {tipoDocumento} '{ctx_ramo.ramo}' → {id_mov}")
+    logging.info(f"⌛ Enviando {tipoDocumento} '{ramo}' → {id_movimiento}")
 
     url = f"{API_BASE_URL}/api/movimiento/{id_movimiento}/subir-documentos"
 
