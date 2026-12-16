@@ -653,7 +653,8 @@ def login_sanitas(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
             elif tipo_constancia == "PENSION":
                 #alias = ramo.poliza if ba_codigo == 2 else list_polizas[1]
                 documentos_a_descargar.append({
-                    "nombreDoc": "Constancia Pensión - Crecer S.A.",
+                    "nombreDoc": "Constancia Pensión - Crecer S.A.", 
+                    # Puede fallar porque puede haber "Constancia Pensión - Protecta S.A."
                     "alias": ramo.poliza,
                     #"alias": alias,
                     "tittle": "Descargar PDF",
@@ -681,9 +682,8 @@ def login_sanitas(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
                     })
 
                     documentos_a_descargar.append({
-                        "nombreDoc":
-                            "Aviso de cobranza - Protecta S.A." if i == 1
-                            else "Aviso de cobranza - Crecer Seguros S.A.",
+                        #"nombreDoc": "Aviso de cobranza - Protecta S.A." if i == 1 else "Aviso de cobranza - Crecer Seguros S.A.",
+                        "nombreDoc": "Aviso de cobranza",
                         "alias": f"endoso_{list_polizas[1]}", 
                         "tittle": "Imprimir",
                         "impresion": True
@@ -698,9 +698,10 @@ def login_sanitas(driver,wait,list_polizas,tipo_mes,ruta_archivos_x_inclu,
                     })
                 elif ba_codigo == '2':
                     documentos_a_descargar.append({
-                        "nombreDoc":
-                            "Aviso de cobranza - Protecta S.A." if i == 1
-                            else "Aviso de cobranza - Crecer Seguros S.A.",
+                        "nombreDoc": "Aviso de cobranza",
+                        # "nombreDoc":
+                        #     "Aviso de cobranza - Protecta S.A." if i == 1
+                        #     else "Aviso de cobranza - Crecer Seguros S.A.",
                         "alias": f"endoso_{ramo.poliza}",
                         "tittle": "Imprimir",
                         "impresion": True
