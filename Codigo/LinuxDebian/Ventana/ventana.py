@@ -35,7 +35,6 @@ def configurar_password_vnc(password: str) -> bool:
         logging.warning(f"⚠️ No se pudo actualizar la contraseña de noVNC: {e}")
         return False
 
-
 def restaurar_password_vnc() -> None:
     """Restaura la contraseña base de noVNC y corta la sesión del cliente anterior."""
     base_password = os.getenv("VNC_PASSWORD", "").strip() or secrets.token_urlsafe(8)

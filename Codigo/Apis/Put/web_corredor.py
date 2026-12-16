@@ -7,8 +7,6 @@ from types import SimpleNamespace
 from Apis.Post.webhook import enviar_adjunto_wsp
 from LinuxDebian.Carpetas.rutas import obtener_imagenes_error_para_nota
 
-#load_dotenv("/app/variables.env")
-
 # --- Variables de Entorno ---
 API_KEY = os.getenv("API_KEY")
 API_BASE_URL = os.getenv("API_BASE_URL") 
