@@ -19,7 +19,7 @@ from Chrome.google import abrirDriver
 # -- Froms selenium ---
 from selenium.webdriver.support.ui import WebDriverWait
 # -- Imports --
-import os,json,logging,sys,time,io
+import os,logging,sys,time,io
 from pprint import pformat
 
 if hasattr(sys.stdout, "buffer"):
@@ -40,43 +40,28 @@ def to_bool(value):
 
 # ------------------ CLASES ---------------
 
-class ContextoRPA:
+class Ramo:
+    """Representa la configuración y credenciales de un ramo (Salud, Pensión o Vida Ley)."""
 
-    def __init__(self, data: dict):
+    def __init__(self, ramo_data: dict | None, nombre_default: str):
+        info = ramo_data or {}
 
-        self.id_n8n = data ["id_n8n"]
-        self.cliente = data["cliente"]
-        self.correo = data["correo"]
-        self.ruc = data["ruc"]
-        self.giro = data["giro"]
-        self.proceso = data["proceso"]
-        self.tipo_mes = data["tipoMes"]
+        self.activo = to_bool(info.get("estaca"))
+        self.proforma = to_bool(info.get("estacaProforma"))
+        self.facturacion = to_bool(info.get("facturacion"))
+        self.poliza = str(info.get("poliza") or "0")
 
-        self.salud = Salud(data)
-        self.pension = Pension(data)
-        self.vida = VidaLey(data)
-
-    def __str__(self):
-        data = {
-            "Id_n8n" : self.id_n8n,
-            "Cliente": self.cliente,
-            "Correo": self.correo,
-            "RUC": self.ruc,
-            "Giro de Negocio": self.giro,
-            "Proceso": self.proceso,
-            "Tipo de Mes": self.tipo_mes,
-            "Salud": self.salud.to_dict(ocultar_clave=True),
-            "Pension": self.pension.to_dict(ocultar_clave=True),
-            "Vida Ley": self.vida.to_dict(ocultar_clave=True),
-        }
-        return pformat(data)
-
-class RamoBase:
-    def __init__(self, activo: bool,proforma: bool, facturacion: bool, poliza: str):
-        self.activo = activo
-        self.proforma = proforma
-        self.facturacion = facturacion
-        self.poliza = str(poliza or "0")
+        self.ramo = info.get("ramo") or nombre_default
+        self.compania = info.get("compania") or ""
+        self.usuario = info.get("usuario")
+        self.clave = info.get("contrasenia")
+        self.celular = info.get("celular")
+        self.id_poliza = info.get("id_poliza")
+        self.f_inicio = info.get("fInicioVig")
+        self.f_fin = info.get("fFinVig")
+        self.trama_97 = info.get("trama97")
+        self.trama = info.get("trama")
+        self.sede = info.get("sede")
 
     def tiene_poliza(self) -> bool:
         return self.poliza != "0"
@@ -101,68 +86,38 @@ class RamoBase:
             f")"
         )
 
-class Salud(RamoBase):
+
+class ContextoRPA:
+
     def __init__(self, data: dict):
-        super().__init__(
-            activo=to_bool(data.get("estacaSalud")),
-            proforma=to_bool(data.get("estacaProformaSalud")),
-            facturacion=to_bool(data.get("facturacionSalud")),
-            poliza=data.get("poliza_salud")
-        )
 
-        self.ramo = data["ramoSalud"]
-        self.compania = data["companiaSalud"]
-        self.usuario = data["usuarioSalud"]
-        self.clave = data["contraseniaSalud"]
-        self.celular = data["celularSalud"]
-        self.id_poliza = data["id_poliza_salud"]
-        self.f_inicio = data["fInicioVigSalud"]
-        self.f_fin = data["fFinVigSalud"]
-        self.trama_97 = data["tramaSalud97"]
-        self.trama = data["tramaSalud"]
-        self.sede = data["sedeSalud"]
+        self.id_n8n = data.get("id_n8n")
+        self.cliente = data["cliente"]
+        self.correo = data["correo"]
+        self.ruc = data["ruc"]
+        self.giro = data.get("giro")
+        self.proceso = data["proceso"]
+        self.tipo_mes = data["tipoMes"]
 
-class Pension(RamoBase):
-    def __init__(self, data: dict):
-        super().__init__(
-            activo=to_bool(data.get("estacaPension")),
-            proforma=to_bool(data.get("estacaProformaPension")),
-            facturacion=to_bool(data.get("facturacionPension")),
-            poliza=data.get("poliza_pension")
-        )
+        ramos = data["ramos"]
+        self.salud = Ramo(ramos.get("salud"), "SALUD")
+        self.pension = Ramo(ramos.get("pension"), "PENSION")
+        self.vida = Ramo(ramos.get("vida"), "VIDALEY")
 
-        self.ramo = data["ramoPension"]
-        self.compania = data["companiaPension"]
-        self.usuario = data["usuarioPension"]
-        self.clave = data["contraseniaPension"]
-        self.celular = data["celularPension"]
-        self.id_poliza = data["id_poliza_pension"]
-        self.f_inicio = data["fInicioVigPension"]
-        self.f_fin = data["fFinVigPension"]
-        self.trama_97 = data["tramaPension97"]
-        self.trama = data["tramaPension"]
-        self.sede = data["sedePension"]
-
-class VidaLey(RamoBase):
-    def __init__(self, data: dict):
-        super().__init__(
-            activo=to_bool(data.get("estacaVida")),
-            proforma=to_bool(data.get("estacaProformaVida")),
-            facturacion=to_bool(data.get("facturacionVida")),
-            poliza=data.get("poliza_vida")
-        )
-
-        self.ramo = data["ramoVidaLey"]
-        self.compania = data["companiaVida"]
-        self.usuario = data["usuarioVida"]
-        self.clave = data["contraseniaVida"]
-        self.celular = data["celularVidaLey"]
-        self.id_poliza = data["id_poliza_vida"]
-        self.f_inicio = data["fInicioVigVida"]
-        self.f_fin = data["fFinVigVida"]
-        self.trama_97 = data["tramaVida97"]
-        self.trama = data["tramaVida"]
-        self.sede = data["sedeVida"]
+    def __str__(self):
+        data = {
+            "Id_n8n": self.id_n8n,
+            "Cliente": self.cliente,
+            "Correo": self.correo,
+            "RUC": self.ruc,
+            "Giro de Negocio": self.giro,
+            "Proceso": self.proceso,
+            "Tipo de Mes": self.tipo_mes,
+            "Salud": self.salud.to_dict(ocultar_clave=True),
+            "Pension": self.pension.to_dict(ocultar_clave=True),
+            "Vida Ley": self.vida.to_dict(ocultar_clave=True),
+        }
+        return pformat(data)
       
 def derivar_compania_sctr(driver,wait,list_polizas,compania_BA,ba_codigo,tipo_mes,ruta_archivos_x_inclu,
                           ruc_empresa,ejecutivo_responsable,tipo_proceso,palabra_clave,actividad,nombre_cliente,
@@ -340,25 +295,24 @@ def ejecutar_proceso(data: dict, cerrar_driver: bool = True):
         if ba_codigo == '0' and bb_codigo == '5':
             raise Exception("No hay pólizas para procesar")
 
-        match ctx.proceso.upper():
+        proceso = ctx.proceso.upper()
+
+        match proceso:
             case 'INCLUSION':
-                tipo_proc = 'IN'
                 palabra_clave = 'Inclusion'
                 tiempo = 150
             case 'RENOVACION':
-                tipo_proc = 'RE'
                 palabra_clave = 'Renovacion'
                 tiempo = 300
             case 'NETEO':
-                tipo_proc = 'NE'
                 palabra_clave = 'Neteo'
                 tiempo = 150
             case _:
-                tipo_proc = 'DES'
-                palabra_clave = 'Pendiente'
-                tiempo = 90
+                raise ValueError(f"Proceso no válido: {ctx.proceso}")
 
-        ruta_archivos_x_inclu = armar_ruta_archivos(tipo_proc,ba_codigo,bb_codigo,compania_BA,compania_BB,ctx,ctx.salud.poliza,ctx.pension.poliza,ctx.vida.poliza,entorno)
+        tipo_proc = proceso[:2]
+        ruta_archivos_x_inclu = armar_ruta_archivos(tipo_proc,ba_codigo,bb_codigo,
+        compania_BA,compania_BB,ctx,ctx.salud.poliza,ctx.pension.poliza,ctx.vida.poliza,entorno)
 
         if not entorno:
             logging.info(ctx)
@@ -611,9 +565,3 @@ def ejecutar_proceso(data: dict, cerrar_driver: bool = True):
                     logging.warning(f"⚠️ Fallo al enviar correo de notificación :{e}")
                 finally:
                     time.sleep(1)
-
-if __name__ == "__main__":
-    raw_data = os.getenv("DATA")
-    if not raw_data:
-        raise RuntimeError("La variable de entorno DATA no está definida.")
-    ejecutar_proceso(json.loads(raw_data), cerrar_driver=entorno)
