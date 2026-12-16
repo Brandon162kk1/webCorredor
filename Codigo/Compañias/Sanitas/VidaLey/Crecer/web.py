@@ -413,12 +413,7 @@ def login_crecer(driver,wait,tipo_proceso,ruta_archivos_x_inclu,ejecutivo_respon
     finally:
 
         if error:
-
-            try:
-                tomar_capturar(driver,ruta_archivos_x_inclu,f"ERROR_VL_{tipo_mes}")
-            except Exception:
-                logging.exception("⚠️ No se pudo tomar screenshot")
-
+            tomar_capturar(driver,ruta_archivos_x_inclu,f"ERROR_VL_{tipo_mes}")
             logging.error(f"❌ Error en Crecer (VL) - {tipo_mes}: {detalleError}")
             tipoError = f"CREC-VL-{tipo_mes}"
 
